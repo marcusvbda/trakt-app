@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { browserCanvas } from '@/features/onboarding/customShape';
 import Onboarding from '@/pages/Onboarding';
 import { pendingFetch, renderPage, sentBody, stubFetch } from '../support/app';
@@ -8,6 +8,11 @@ import { stubBrowser } from '../support/dom';
 import { shared, signedIn, visit } from '../support/inertia';
 
 vi.mock('@inertiajs/react', async () => (await import('../support/inertia')).inertia);
+
+// The first load of a step's code takes longer than a search for it does.
+beforeAll(() =>
+    Promise.all([import('@/features/onboarding/MaestroStep'), import('@/features/onboarding/StageMaestro')]),
+);
 
 beforeEach(() => {
     stubBrowser();
