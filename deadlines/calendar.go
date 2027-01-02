@@ -79,14 +79,3 @@ func Workdays(from, to date.Date) int {
 
 	return count
 }
-
-// LastDay returns the day on which work of so many workdays ends, when it starts
-// on the day given or on the first workday after it.
-func LastDay(start date.Date, workdays int) date.Date {
-	day := NextWorkday(start)
-	for range workdays - 1 {
-		day = NextWorkday(day.AddDays(1))
-	}
-
-	return day
-}

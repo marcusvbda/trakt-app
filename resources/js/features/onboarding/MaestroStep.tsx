@@ -5,11 +5,14 @@ import { FieldGroup } from '@/components/ui/FieldGroup';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
-import { EyeControls } from '@/features/onboarding/EyeControls';
 import { eyeColors } from '@/features/onboarding/palette';
 import { type MaestroValues, toneNames } from '@/features/onboarding/schemas';
 import { ShapePicker } from '@/features/onboarding/ShapePicker';
 
+// Only a drawing has them, and the default is the ball.
+const EyeControls = lazy(() =>
+    import('@/features/onboarding/EyeControls').then((loaded) => ({ default: loaded.EyeControls })),
+);
 // Loaded when asked for: few people bring a mascot of their own.
 const CustomShapeDialog = lazy(() =>
     import('@/features/onboarding/CustomShapeDialog').then((loaded) => ({ default: loaded.CustomShapeDialog })),
@@ -60,10 +63,12 @@ export function MaestroStep({ id, values, errors, onChange, onBlur, onSubmit }: 
                 <FieldGroup label={t('onboarding.maestro.eyes.label')} hint={t('onboarding.maestro.eyes.hint')}>
                     {(aria) => (
                         <div role="group" {...aria}>
-                            <EyeControls
-                                eyes={values.eyes[adjustable]}
-                                onChange={(eyes) => onChange('eyes', { ...values.eyes, [adjustable]: eyes })}
-                            />
+                            <Suspense fallback={<div className="h-23" />}>
+                                <EyeControls
+                                    eyes={values.eyes[adjustable]}
+                                    onChange={(eyes) => onChange('eyes', { ...values.eyes, [adjustable]: eyes })}
+                                />
+                            </Suspense>
                         </div>
                     )}
                 </FieldGroup>

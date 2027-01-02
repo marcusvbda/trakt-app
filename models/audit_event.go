@@ -8,7 +8,6 @@ type AuditResult string
 const (
 	AuditSuccess AuditResult = "success"
 	AuditDenied  AuditResult = "denied"
-	AuditFailure AuditResult = "failure"
 )
 
 // AuditEvent is one line of the append-only trail. It never holds an email

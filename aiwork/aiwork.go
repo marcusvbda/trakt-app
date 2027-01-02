@@ -56,17 +56,6 @@ func (e *Error) Error() string {
 // Is matches a cause without showing it.
 func (e *Error) Is(target error) bool { return errors.Is(e.err, target) }
 
-// ReasonOf returns why there is no answer. An error that is not of this package
-// is [Unavailable].
-func ReasonOf(err error) Reason {
-	var failure *Error
-	if errors.As(err, &failure) {
-		return failure.Reason
-	}
-
-	return Unavailable
-}
-
 // Runner calls the providers.
 type Runner struct {
 	cfg    Config

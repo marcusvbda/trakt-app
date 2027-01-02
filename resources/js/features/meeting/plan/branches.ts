@@ -1,7 +1,7 @@
 import type { Milestone } from '@/features/meeting/meeting';
 
 /** One of the ways the line splits in. Places go from 0 to 1. */
-export interface Branch {
+interface Branch {
     name: string;
     /** How far from the line it runs, in halves of the height: -1 is above and 1 below. */
     offset: number;

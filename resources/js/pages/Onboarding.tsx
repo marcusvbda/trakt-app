@@ -3,14 +3,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import { lazy, Suspense, type SyntheticEvent, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
-import { MaestroThreads } from '@/components/maestro/MaestroThreads';
 import { RequestError } from '@/components/form/RequestError';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { useLogout } from '@/features/auth/useLogout';
 import { keepCreatedDrawing } from '@/features/onboarding/createdDrawing';
-import { drawing, initialEyes } from '@/features/maestro/eyePlacement';
+import { initialEyes } from '@/features/maestro/eyePlacement';
 import { MaestroStepSkeleton } from '@/features/onboarding/MaestroStepSkeleton';
 import { OnboardingStage } from '@/features/onboarding/OnboardingStage';
 import {
@@ -53,6 +51,9 @@ const loadMaestroStep = () => import('@/features/onboarding/MaestroStep');
 const loadAutonomyStep = () => import('@/features/onboarding/AutonomyStep');
 const loadYouStep = () => import('@/features/onboarding/YouStep');
 const loadTeamStep = () => import('@/features/onboarding/TeamStep');
+const StageMaestro = lazy(() =>
+    import('@/features/onboarding/StageMaestro').then((loaded) => ({ default: loaded.StageMaestro })),
+);
 const MaestroStep = lazy(() => loadMaestroStep().then((loaded) => ({ default: loaded.MaestroStep })));
 const AutonomyStep = lazy(() => loadAutonomyStep().then((loaded) => ({ default: loaded.AutonomyStep })));
 const YouStep = lazy(() => loadYouStep().then((loaded) => ({ default: loaded.YouStep })));
@@ -363,14 +364,14 @@ export default function Onboarding({ ownerEmail, creationKey }: OnboardingProps)
                         title={t(create.isError ? 'onboarding.creation.failed' : 'onboarding.creation.title')}
                         character={
                             <div aria-hidden className="maestro-stage" data-step="team">
-                                <MaestroThreads accent={workspace.values.color} />
-                                <div className="maestro-stage-character">
-                                    <MaestroCharacter
+                                <Suspense>
+                                    <StageMaestro
+                                        accent={workspace.values.color}
+                                        maestro={maestro.values}
                                         mood="conducting"
-                                        eyeColor={maestro.values.eyeColor}
-                                        {...drawing(maestro.values, maestro.values.shape)}
+                                        conducts
                                     />
-                                </div>
+                                </Suspense>
                             </div>
                         }
                         lines={

@@ -16,7 +16,6 @@ import (
 // cannot read a constant.
 const (
 	MaxSpeech   = 160
-	MaxQuestion = 90
 	MaxTaskName = 40
 )
 

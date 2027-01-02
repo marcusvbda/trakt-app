@@ -158,7 +158,7 @@ Look for `ai call without a known cost` in the log: that model needs a price, an
 ## Workspaces and people
 
 - A person can own one workspace. The limit is `workspaces.MaxOwned`: raising it takes a new build and no migration. The database does not hold the limit.
-- A person can belong to any number of other people's workspaces, and changes between them in the settings.
+- A person can belong to any number of other people's workspaces, and changes between them in the bar above every page.
 - A workspace has an owner, administrators, and operators. An administrator configures the workspace and its team as the owner does. Only the owner invites, promotes, demotes, or removes an administrator, and nobody reaches the owner. [ADR 0006](adr/0006-permission-and-operation.md) says why what a person may do is apart from what they do.
 - Everyone in a workspace is given work, the owner included. Whoever runs the workspace can leave its operation with a switch in their account, and only administers from then on. It changes no permission.
 - The owner removes anyone in the settings of the team, and an administrator removes operators. It ends their place in that workspace only: the account and their other workspaces stay. To bring them back, invite them again.

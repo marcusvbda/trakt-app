@@ -20,7 +20,6 @@ import (
 	"app/deadlines"
 	"app/models"
 	"app/prompts"
-	"app/workspaces"
 )
 
 // Queue is where the maestro thinks. It has a worker of its own, so that a slow
@@ -77,52 +76,23 @@ func (j Think) fail(ctx context.Context, reason aiwork.Reason) error {
 	return nil
 }
 
-// conducts reports whether the person may still conduct a meeting. They may have
-// lost the role, or the workspace, since they asked.
-func conducts(ctx context.Context, workspaceID, userID int64) (bool, error) {
-	memberships, err := workspaces.List(ctx, userID)
-	if err != nil {
-		return false, err
-	}
-	membership := workspaces.In(memberships, workspaceID)
-
-	return membership != nil && membership.Role.Manages(), nil
-}
-
 var conductor = ai.AgentOf[Reply]("meetings.conduct")
 
 func (s *Service) think(ctx context.Context, j Think) error {
-	t, err := find(ctx, j.WorkspaceID, j.UserID, j.MeetingID, false)
-	if errors.Is(err, ErrNotFound) {
-		return nil
-	}
+	now, err := gather(ctx, j.WorkspaceID, j.UserID, j.MeetingID)
 	if err != nil {
-		return err
+		return stop(ctx, j, err)
 	}
+	t := now.talk
 	if t.meeting.Status != models.MeetingThinking || t.meeting.Round != j.Round {
 		return nil
 	}
-	allowed, err := conducts(ctx, j.WorkspaceID, j.UserID)
-	if err != nil {
-		return err
-	}
-	if !allowed {
-		return j.fail(ctx, aiwork.Unavailable)
-	}
-	maestro, workspace, err := teller(ctx, j.WorkspaceID)
-	if err != nil {
-		return err
-	}
-	team, err := workspaces.Assignable(ctx, j.WorkspaceID)
-	if err != nil {
-		return err
-	}
 
-	room := t.room(team)
+	room := t.room(now.team)
 	// The provider is called outside any transaction.
 	reply, err := s.runner.Ask(ctx, conductor, aiwork.Request[Reply]{
-		Work: aiwork.Meeting, WorkspaceID: j.WorkspaceID, UserID: j.UserID, Prompt: promptOf(maestro, conduct),
-		Input: message(append(t.input(maestro, workspace), prompts.Data("questions_left", t.left()))...),
+		Work: aiwork.Meeting, WorkspaceID: j.WorkspaceID, UserID: j.UserID, Prompt: promptOf(now.maestro, conduct),
+		Input: message(append(t.input(now.maestro, now.workspace), prompts.Data("questions_left", t.left()))...),
 		Tools: t.tools(),
 		Check: func(_ context.Context, reply Reply) error {
 			if err := room.check(reply); err != nil {
@@ -139,12 +109,7 @@ func (s *Service) think(ctx context.Context, j Think) error {
 		},
 	})
 	if err != nil {
-		var refused *aiwork.Error
-		if !errors.As(err, &refused) {
-			return err
-		}
-
-		return j.fail(ctx, refused.Reason)
+		return stop(ctx, j, err)
 	}
 
 	err = db.Transaction(ctx, func(ctx context.Context) error {

@@ -1,12 +1,12 @@
-import * as m from 'motion/react-m';
+import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MaestroCharacter } from '@/components/maestro/MaestroCharacter';
 import type { Mood } from '@/components/maestro/maestroMotion';
-import { MaestroThreads } from '@/components/maestro/MaestroThreads';
-import { drawing } from '@/features/maestro/eyePlacement';
 import type { MaestroValues } from '@/features/onboarding/schemas';
-import { useEyeDrag } from '@/features/onboarding/useEyeDrag';
 import { useSpokenLine } from '@/features/onboarding/useSpokenLine';
+
+const StageMaestro = lazy(() =>
+    import('@/features/onboarding/StageMaestro').then((loaded) => ({ default: loaded.StageMaestro })),
+);
 
 /** What the panel is about, which decides how the maestro listens. */
 type StageStep = 'workspace' | 'maestro' | 'autonomy' | 'you' | 'team' | 'account' | 'usage';
@@ -45,37 +45,17 @@ export function OnboardingStage({
 }: OnboardingStageProps) {
     const { t } = useTranslation();
     const spoken = useSpokenLine(line);
-    // Only on the maestro's own step, and never the default ball's.
-    const adjustable = step === 'maestro' && maestro.shape !== 'ball' ? maestro.shape : null;
-
-    // A finger here scrolls the page.
-    const drag = useEyeDrag(adjustable && maestro.eyes[adjustable], (eyes) => {
-        if (adjustable) {
-            onEyes({ ...maestro.eyes, [adjustable]: eyes });
-        }
-    });
 
     return (
         <div className="maestro-stage" data-step={step}>
-            <MaestroThreads accent={accent} />
-            {/* A new shape arrives with a small bounce. */}
-            <m.div
-                key={maestro.shape}
-                aria-hidden
-                className="maestro-stage-character"
-                data-adjustable={adjustable ? true : undefined}
-                {...drag}
-                initial={{ scale: 0.88 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 320, damping: 14 }}
-            >
-                <MaestroCharacter
-                    conducts={false}
+            <Suspense>
+                <StageMaestro
+                    accent={accent}
+                    maestro={maestro}
                     mood={mood}
-                    eyeColor={maestro.eyeColor}
-                    {...drawing(maestro, maestro.shape)}
+                    onEyes={step === 'maestro' ? onEyes : undefined}
                 />
-            </m.div>
+            </Suspense>
             <div className="onboarding-bubble">
                 <p className="flex items-baseline justify-between gap-3 text-xs text-subtle">
                     <b className="truncate text-[0.8125rem] font-semibold text-brand">{name}</b>

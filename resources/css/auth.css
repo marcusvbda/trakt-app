@@ -1,12 +1,12 @@
 /*
- * The authentication composition, ported from docs/design/login-reference.html.
- * The artwork scales with the viewport, while text and controls keep smaller,
- * steadier sizes than the reference has.
+ * The authentication composition, ported from a prototype of 2048x1152. The
+ * artwork scales with the viewport, while text and controls keep smaller,
+ * steadier sizes than the prototype had.
  * Unlayered on purpose: inside .auth it overrides the components' defaults, so
  * this scale stays here and never reaches the rest of the application.
  */
 .auth {
-    /* 1 design unit = 1px of the 2048x1152 reference. */
+    /* 1 design unit = 1px of the 2048x1152 prototype. */
     --u: clamp(0.576px, min(100vw / 2048, 100vh / 1152), 1.4px);
     --k: var(--u);
     --headline: clamp(30px, calc(42 * var(--u)), 44px);
@@ -351,7 +351,7 @@
         width: min(100%, 400px);
     }
 
-    /* As in the reference, the scene sits under the card. */
+    /* The scene sits under the card. */
     .auth-logo {
         order: 0;
         font-size: 44px;

@@ -34,4 +34,4 @@ Build on Laravel for Go v0.7.0. Do not release to production until the deploy ga
 
 ## Open
 
-- Deploy target and production WebSocket. The framework documents managed WebSocket only on Laravel Cloud, and `reverb:start` only for local development.
+- Deploy target. The production WebSocket server was decided in [ADR 0004](0004-reverb-in-production.md).

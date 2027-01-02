@@ -62,8 +62,9 @@ describe('an own mascot', () => {
         const example = readFileSync('public/maestro-template-chameleon.png');
 
         expect(Array.from(example.subarray(0, 8))).toEqual(signature);
-        // The header's color type: 6 is red, green, blue, and alpha.
-        expect(example[25]).toBe(6);
+        // A palette, and the chunk that gives its colors their transparency.
+        expect(example[25]).toBe(3);
+        expect(example.includes('tRNS')).toBe(true);
         expect(example.length).toBeLessThanOrEqual(maxBytes);
     });
 

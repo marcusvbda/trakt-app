@@ -56,7 +56,7 @@ export interface Drawn {
     before?: { x: number; width: number };
 }
 
-export interface Row {
+interface Row {
     person: ProposalPerson;
     top: number;
     height: number;
