@@ -38,6 +38,84 @@
     mask-composite: intersect;
 }
 
+.home-stage-maestro {
+    inset: 0;
+}
+
+.home-stage-maestro > * {
+    position: absolute;
+}
+
+/* It speaks from beside its head, and only when it is about to stop, or did. */
+.home-notice {
+    --notice: var(--color-warning);
+    left: calc(var(--x) + var(--w) * 0.34);
+    bottom: calc(var(--y) + var(--w) * 0.5);
+    z-index: 3;
+    width: min(19rem, calc(100cqw - var(--x) - var(--w) * 0.34 - var(--side) * 0.5));
+    padding: 1rem 1.125rem 0.25rem;
+    border: 1px solid color-mix(in srgb, var(--notice) 48%, transparent);
+    border-radius: 1.25rem 1.25rem 1.25rem 0.3125rem;
+    background: color-mix(in srgb, var(--color-panel-raised) 95%, transparent);
+    box-shadow:
+        0 1.25rem 3rem color-mix(in srgb, var(--color-shade) 50%, transparent),
+        0 0 2.5rem color-mix(in srgb, var(--notice) 9%, transparent);
+    color: var(--color-text);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    pointer-events: auto;
+    animation: home-open 0.4s ease-out;
+}
+
+.home-notice[data-state='reached'] {
+    --notice: var(--color-stopped);
+}
+
+.home-notice .home-notice-name {
+    margin-bottom: 0.25rem;
+    padding-right: 1.5rem;
+    overflow: hidden;
+    color: var(--color-brand);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-notice b {
+    color: var(--notice);
+    font-weight: 600;
+}
+
+.home-notice button {
+    position: absolute;
+    top: 0.125rem;
+    right: 0.125rem;
+}
+
+.home-notice a {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+    margin-top: 0.75rem;
+    border-top: 1px solid var(--color-line);
+    color: var(--color-light);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.home-notice a svg,
+.usage-card a svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    transition: transform 0.2s;
+}
+
+:is(.home-notice, .usage-card) a:hover svg {
+    transform: translateX(0.125rem);
+}
+
 /* ---- what the maestro says ---- */
 .home-talk {
     grid-area: talk;
@@ -337,6 +415,16 @@
         opacity: 0.75;
     }
 
+    /* From the top, so that more lines do not push it under the bar. */
+    .home-notice {
+        top: 1rem;
+        bottom: auto;
+        left: calc(var(--x) + var(--w) * 0.42);
+        width: min(19rem, calc(100cqw - var(--x) - var(--w) * 0.42 - 1rem));
+        padding-inline: 0.875rem;
+        font-size: 0.875rem;
+    }
+
     .home-talk {
         padding: 0;
     }
@@ -429,7 +517,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .home-pending-actions:not([hidden]) {
+    .home-pending-actions:not([hidden]),
+    .home-notice {
         animation: none;
     }
 }

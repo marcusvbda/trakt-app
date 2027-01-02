@@ -43,16 +43,22 @@ func TestTheFirstScriptThatKnowsAnswers(t *testing.T) {
 	}
 
 	var streamed strings.Builder
-	var last ai.StreamChunk
+	var (
+		last ai.StreamChunk
+		used ai.Usage
+	)
 	for chunk, err := range provider.StreamText(t.Context(), ai.TextRequest{Instructions: "talk"}) {
 		if err != nil {
 			t.Fatal(err)
 		}
 		streamed.WriteString(chunk.Delta)
 		last = chunk
+		if chunk.Kind == ai.ChunkUsage {
+			used = *chunk.Usage
+		}
 	}
-	if streamed.String() != step.Text || last.Kind != ai.ChunkFinish {
-		t.Errorf("streamed %q and ended with %q", streamed.String(), last.Kind)
+	if streamed.String() != step.Text || last.Kind != ai.ChunkFinish || used != step.Usage {
+		t.Errorf("streamed %q, ended with %q, and used %+v", streamed.String(), last.Kind, used)
 	}
 
 	for _, instructions := range []string{"fail", "nobody knows"} {

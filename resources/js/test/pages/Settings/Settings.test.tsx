@@ -72,7 +72,7 @@ const team: TeamData = {
 beforeEach(() => {
     stubBrowser();
     shared.auth = { user: signedIn };
-    shared.summary = { maestroName: 'Nina', autonomy: 'medium', columns: 3, people: 2, usagePercent: 62 };
+    shared.summary = { maestroName: 'Nina', autonomy: 'medium', columns: 3, people: 2 };
     shared.workspace = { id: 7, name: 'Acme', role: 'owner' };
     window.history.replaceState(null, '', '/settings/workspace');
 });

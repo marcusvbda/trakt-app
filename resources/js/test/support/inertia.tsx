@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import { vi } from 'vitest';
+import type { Usage } from '@/features/usage/usage';
 
 export const replace = vi.fn();
 
@@ -75,8 +76,8 @@ export const shared: {
         autonomy: string;
         columns: number;
         people: number;
-        usagePercent: number | null;
     };
+    usage?: Usage;
 } = {
     appName: 'Sample',
     auth: { user: null },

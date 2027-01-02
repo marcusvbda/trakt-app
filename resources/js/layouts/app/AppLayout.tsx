@@ -9,6 +9,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Navbar } from '@/components/ui/Navbar';
 import { PersonButton } from '@/features/account/PersonButton';
 import { useLogout } from '@/features/auth/useLogout';
+import { NavbarUsage } from '@/features/usage/NavbarUsage';
 import { useWorkspaceAccess } from '@/features/workspace/useWorkspaceAccess';
 import { WorkspaceSwitcher } from '@/features/workspace/WorkspaceSwitcher';
 import { useAccent } from '@/lib/accent';
@@ -67,16 +68,21 @@ export function AppLayout({ children }: { children: ReactNode }) {
                             ]}
                             end={
                                 user && (
-                                    <Suspense
-                                        fallback={<PersonButton account={user} onClick={() => setAskedForMenu(true)} />}
-                                    >
-                                        <PersonMenu
-                                            account={user}
-                                            signingOut={logout.isPending}
-                                            onSignOut={signOut}
-                                            defaultOpen={askedForMenu}
-                                        />
-                                    </Suspense>
+                                    <>
+                                        <NavbarUsage />
+                                        <Suspense
+                                            fallback={
+                                                <PersonButton account={user} onClick={() => setAskedForMenu(true)} />
+                                            }
+                                        >
+                                            <PersonMenu
+                                                account={user}
+                                                signingOut={logout.isPending}
+                                                onSignOut={signOut}
+                                                defaultOpen={askedForMenu}
+                                            />
+                                        </Suspense>
+                                    </>
                                 )
                             }
                         />

@@ -9,6 +9,7 @@ import { stubBrowser } from '../support/dom';
 import { renderSettings } from '../support/frame';
 import { listeners, shared, signedIn, visit } from '../support/inertia';
 import { inOperation } from '../support/operation';
+import { monthUsage } from '../support/usage';
 
 vi.mock('@inertiajs/react', async () => (await import('../support/inertia')).inertia);
 
@@ -19,7 +20,8 @@ beforeEach(() => {
     stubBrowser();
     shared.auth = { user: signedIn };
     shared.workspace = { id: 7, name: 'Acme', role: 'owner' };
-    shared.summary = { maestroName: 'Nina', autonomy: 'medium', columns: 4, people: 2, usagePercent: 62 };
+    shared.summary = { maestroName: 'Nina', autonomy: 'medium', columns: 4, people: 2 };
+    shared.usage = monthUsage({ percent: 62 });
     window.history.replaceState(null, '', '/settings/account');
 });
 
@@ -29,6 +31,7 @@ afterEach(() => {
     listeners.clear();
     shared.workspace = null;
     shared.summary = undefined;
+    shared.usage = undefined;
 });
 
 const pages = () => within(screen.getByRole('navigation', { name: 'Páginas' })).getAllByRole('link');

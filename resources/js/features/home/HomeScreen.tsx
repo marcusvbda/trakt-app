@@ -7,8 +7,11 @@ import type { Briefing, HomeRole } from '@/features/home/briefing';
 import { DayLine } from '@/features/home/DayLine';
 import { greetingAt } from '@/features/home/greeting';
 import { PendingList } from '@/features/home/PendingList';
+import { UsageNotice } from '@/features/home/UsageNotice';
+import { useUsageNotice } from '@/features/home/useUsageNotice';
 import type { MaestroAppearance } from '@/features/maestro/savedMaestro';
 import { useTellMaestro } from '@/features/meeting/requests';
+import type { Usage } from '@/features/usage/usage';
 import { capitalized } from '@/lib/day';
 import { firstName } from '@/lib/personName';
 import { useNumberWord } from '@/lib/useNumberWord';
@@ -44,24 +47,45 @@ interface HomeScreenProps {
     now: number;
     /** Whether the server can turn speech into text. */
     dictation: boolean;
+    /** Of the workspace, this month. Only who runs it has it. */
+    usage?: Usage;
+    workspaceId?: number;
 }
 
 /** The home, the same for both roles but for its words: what waits for the person, their day, and the maestro. */
-export function HomeScreen({ role, person, maestro, accent, briefing, now, dictation }: HomeScreenProps) {
+export function HomeScreen({
+    role,
+    person,
+    maestro,
+    accent,
+    briefing,
+    now,
+    dictation,
+    usage,
+    workspaceId,
+}: HomeScreenProps) {
     const { t } = useTranslation();
     const unfinished = useUnfinished();
     const voice = useDictation(dictation);
     const tell = useTellMaestro();
     const { pending, day } = briefing;
     const summary = useSummary(role, pending.length);
+    const notice = useUsageNotice(workspaceId, usage);
 
     return (
         <main className="home">
-            {/* Its place is kept while it is on its way. */}
-            <div aria-hidden className="maestro-stage home-stage">
-                <Suspense>
-                    <StandingMaestro maestro={maestro} accent={accent} />
-                </Suspense>
+            <div className="maestro-stage home-stage">
+                {/* Its place is kept while it is on its way. */}
+                <div aria-hidden className="home-stage-maestro">
+                    <Suspense>
+                        <StandingMaestro
+                            maestro={maestro}
+                            accent={accent}
+                            mood={usage?.state === 'reached' ? 'downcast' : undefined}
+                        />
+                    </Suspense>
+                </div>
+                {notice && <UsageNotice notice={notice} name={maestro.name} />}
             </div>
             <div className="home-talk">
                 <h1>

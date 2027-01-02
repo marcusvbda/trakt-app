@@ -1,4 +1,5 @@
 import type { Autonomy } from '@/features/onboarding/schemas';
+import type { Usage } from '@/features/usage/usage';
 import type { WorkspaceRole } from '@/lib/role';
 
 /** A workspace the signed-in person belongs to. */
@@ -30,8 +31,8 @@ export interface SharedProps {
         autonomy: Autonomy;
         columns: number;
         people: number;
-        /** Of the month's cap on AI. Null is no cap. */
-        usagePercent: number | null;
     };
+    /** Of the AI, this month. Sent to who runs the workspace. */
+    usage?: Usage;
     canCreateWorkspace: boolean;
 }

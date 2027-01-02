@@ -10,7 +10,7 @@ import type { SharedProps } from '@/types/page';
 /** The settings' places beside the section, which stays mounted from one to another. */
 export function SettingsLayout({ children }: { children: ReactNode }) {
     const page = usePage<SharedProps & Record<string, unknown>>();
-    const { workspace, summary } = page.props;
+    const { workspace, summary, usage } = page.props;
     const { t } = useTranslation();
     // Fetched while the person edits, so that the toast comes as soon as something is saved.
     useEffect(() => void prepareToasts(), []);
@@ -40,8 +40,8 @@ export function SettingsLayout({ children }: { children: ReactNode }) {
                     'usage',
                     Activity,
                     t('settings.sections.usage'),
-                    typeof summary?.usagePercent === 'number'
-                        ? t('settings.usage.percent', { value: summary.usagePercent })
+                    usage && usage.state !== 'uncapped'
+                        ? t('settings.usage.percent', { value: usage.percent })
                         : undefined,
                 ),
                 item('kanban', SquareKanban, t('settings.sections.kanban'), summary && String(summary.columns)),

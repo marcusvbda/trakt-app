@@ -115,7 +115,11 @@ func (p *Provider) StreamText(ctx context.Context, request ai.TextRequest) iter.
 			}
 		}
 		used := usage(request, text)
-		yield(ai.StreamChunk{Kind: ai.ChunkFinish, FinishReason: ai.FinishStop, Usage: &used, Model: request.Model}, nil)
+		// The SDK reads the usage from a chunk of its own.
+		if !yield(ai.StreamChunk{Kind: ai.ChunkUsage, Usage: &used}, nil) {
+			return
+		}
+		yield(ai.StreamChunk{Kind: ai.ChunkFinish, FinishReason: ai.FinishStop, Model: request.Model}, nil)
 	}
 }
 

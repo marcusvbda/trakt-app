@@ -76,7 +76,7 @@ func Web(route *routing.Router, _ *config.Config) {
 		route.Get("/workspaces/{workspace}/logo", workspacelogo.Show).Name("workspaces.logo")
 
 		// Everything operational goes in here: it needs a workspace.
-		route.Middleware(workspaces.Require{}).Group(func(route *routing.Router) {
+		route.Middleware(workspaces.Require{}, web.MiddlewareFunc(usage.Share)).Group(func(route *routing.Router) {
 			route.Get("/", home.Show).Name(workspaces.HomeRoute)
 			route.Get("/projects", projects.Index).Name("projects")
 			route.Get("/projects/{project}", projects.Show).Name("projects.show")

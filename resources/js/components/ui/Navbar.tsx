@@ -16,7 +16,7 @@ interface NavbarProps {
     label: string;
     /** The button that shows the pages on a phone. */
     toggleLabel: string;
-    /** At the right: the person. */
+    /** At the right: how much of the month is used, and the person. */
     end: ReactNode;
 }
 

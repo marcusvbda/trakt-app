@@ -17,7 +17,7 @@ interface HomeProps {
 }
 
 export default function Home({ maestro, dictation }: HomeProps) {
-    const { auth, workspace } = usePage<SharedProps & Record<string, unknown>>().props;
+    const { auth, workspace, usage } = usePage<SharedProps & Record<string, unknown>>().props;
     const now = useMinute();
     // An administrator decides what the owner does, so they read the same words.
     const role = manages(workspace?.role) ? 'owner' : 'operator';
@@ -35,6 +35,8 @@ export default function Home({ maestro, dictation }: HomeProps) {
             briefing={exampleBriefing(role, now)}
             now={now}
             dictation={dictation}
+            usage={usage}
+            workspaceId={workspace?.id}
         />
     );
 }

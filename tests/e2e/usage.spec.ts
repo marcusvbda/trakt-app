@@ -72,6 +72,32 @@ for (const size of [
         spend(studio, cap * 0.2);
         await sees('Limite atingido', 100);
 
+        // The bar says it on every page, and its details come under the pointer.
+        await page.goto('/');
+        const used = page.getByRole('link', { name: /^100% do limite de IA/ });
+        await expect(used).toBeVisible();
+        await used.hover();
+        const details = page.locator('.usage-card');
+        await expect(details.getByText('Limite atingido')).toBeVisible();
+        await expect(details.getByRole('listitem')).toHaveText(['Reuniões0%', 'Planos100%', 'Ditado0%']);
+        await checkAccessibility(page);
+        await page.mouse.move(size.width / 2, size.height - 1);
+        await expect(details).toHaveCount(0);
+
+        // In the home it is the maestro who says it, until the person closes it.
+        const notice = page.getByRole('region', { name: 'Aviso do Tom' });
+        await expect(notice).toContainText('Usei todo o limite deste mês e parei.');
+        const [bar, said] = [await page.locator('.navbar').boundingBox(), await notice.boundingBox()];
+        expect(said?.y).toBeGreaterThanOrEqual((bar?.y ?? 0) + (bar?.height ?? 0));
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(
+            0,
+        );
+        await notice.getByRole('button', { name: 'Fechar o aviso' }).click();
+        await expect(notice).toHaveCount(0);
+        await page.reload();
+        await expect(used).toBeVisible();
+        await expect(notice).toHaveCount(0);
+
         // The maestro says why it stopped, keeps what was written, and leads to the usage.
         await page.goto('/projects');
         const goal = page.getByRole('textbox', { name: /objetivo/i });
@@ -96,5 +122,6 @@ test('an operator has no usage to see @cross-browser', async ({ page, browserNam
 
     await expect(sections(page).getByRole('link')).toHaveCount(1);
     await expect(section(page, 'Consumo')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /do limite de IA/ })).toHaveCount(0);
     expect((await page.goto('/settings/usage'))?.status()).toBe(403);
 });

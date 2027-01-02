@@ -162,6 +162,10 @@ func (l *Ledger) write(ctx context.Context, row models.AIUsage) error {
 		return fmt.Errorf("record the ai call: %w", err)
 	}
 	call.id = row.ID
+	// A call at no known cost changes nothing that anyone sees.
+	if l.cap > 0 && row.CostMicros != nil && *row.CostMicros > 0 {
+		notify(ctx, row.WorkspaceID)
+	}
 
 	return nil
 }

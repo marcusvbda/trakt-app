@@ -627,25 +627,34 @@
         },
         "usage": {
             "title": "Consumo de IA",
-            "description": "Quanto o {{name}} e o ditado usaram neste mês, e até onde podem ir.",
+            "description": "Quanto o {{name}} e o ditado usaram do limite deste mês, e quando ele renova.",
             "percent": "{{value}}%",
             "month": "Usado em {{month}}",
-            "of": "de {{cap}}",
+            "ofLimit": "do limite do mês",
+            "ofLimitShort": "do limite",
+            "for": "Para que foi usado",
+            "kinds": {
+                "meetings": "Reuniões",
+                "plans": "Planos",
+                "dictations": "Ditado",
+                "others": "Outros"
+            },
+            "see": "Ver consumo",
+            "renewsOn": "Renova em <0>{{day}}</0>",
+            "noLimit": "Sem limite",
             "meter": "Consumo do mês",
-            "meterText": "{{spent}} de {{cap}}, {{percent}}%",
-            "cap": "Teto do mês",
+            "meterText": "{{percent}}% do limite do mês",
             "left": "Resta",
             "renews": "Renova em",
-            "noCap": "Sem teto",
             "state": {
                 "within": "Dentro do limite",
                 "near": "Perto do limite",
                 "reached": "Limite atingido",
-                "uncapped": "Sem teto"
+                "uncapped": "Sem limite"
             },
             "near": {
-                "title": "{{percent}}% do teto já foi usado",
-                "description": "Ao chegar em {{cap}}, o {{name}} e o ditado param até {{day}}. O que está salvo continua aberto para todos."
+                "title": "{{percent}}% do limite já foi usado",
+                "description": "Ao chegar em 100%, o {{name}} e o ditado param até {{day}}. O que está salvo continua aberto para todos."
             },
             "reached": {
                 "title": "O {{name}} e o ditado pararam",
@@ -655,12 +664,8 @@
                 "within": "Tem folga neste mês. Pode pedir.",
                 "near": "Estou perto do limite deste mês.",
                 "reached": "Usei tudo o que podia neste mês. Volto em {{day}}.",
-                "uncapped": "Aqui não tenho teto. Só mostro quanto usei."
-            },
-            "unpriced_one": "{{count}} chamada sem preço conhecido não entra nesta conta.",
-            "unpriced_many": "{{count}} chamadas sem preço conhecido não entram nesta conta.",
-            "unpriced_other": "{{count}} chamadas sem preço conhecido não entram nesta conta.",
-            "currency": "Em dólar, como os provedores de IA cobram."
+                "uncapped": "Aqui não tenho limite. Pode pedir."
+            }
         },
         "team": {
             "title": "Sua equipe",
@@ -811,7 +816,8 @@
         "person": "Menu de {{name}}",
         "projects": "Projetos",
         "routines": "Rotinas",
-        "toggle": "Abrir as páginas"
+        "toggle": "Abrir as páginas",
+        "usage": "{{percent}}% do limite de IA do mês. {{state}}."
     },
     "home": {
         "greeting": {
@@ -851,6 +857,12 @@
                 "label": "Conte ao {{maestro}} como está indo",
                 "short": "Como está indo?"
             }
+        },
+        "usage": {
+            "label": "Aviso do {{name}}",
+            "close": "Fechar o aviso",
+            "near": "Já usei <0>{{percent}}% do limite</0> deste mês. Se chegar a 100%, paro até {{day}}.",
+            "reached": "Usei <0>todo o limite</0> deste mês e parei. Volto em {{day}}."
         }
     },
     "unfinished": {

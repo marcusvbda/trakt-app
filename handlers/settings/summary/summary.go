@@ -7,10 +7,8 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
-	"app/aiusage"
 	"app/kanban"
 	"app/maestros"
-	"app/services"
 	"app/workspaces"
 )
 
@@ -20,8 +18,6 @@ type values struct {
 	Columns     int    `json:"columns"`
 	// People is everyone in the workspace.
 	People int `json:"people"`
-	// UsagePercent is the share of the month's cap that is used. Nil is no cap.
-	UsagePercent *int64 `json:"usagePercent"`
 }
 
 // Share gives the settings pages of whoever runs the workspace the sidebar's
@@ -53,14 +49,5 @@ func of(ctx context.Context, workspaceID int64) (values, error) {
 		return values{}, err
 	}
 
-	month, err := services.From(ctx).AIUsage.Month(ctx, workspaceID)
-	if err != nil {
-		return values{}, err
-	}
-	shown := values{MaestroName: maestro.Name, Autonomy: maestro.Autonomy, Columns: len(columns), People: len(people)}
-	if month.State() != aiusage.Uncapped {
-		shown.UsagePercent = new(month.Percent())
-	}
-
-	return shown, nil
+	return values{MaestroName: maestro.Name, Autonomy: maestro.Autonomy, Columns: len(columns), People: len(people)}, nil
 }

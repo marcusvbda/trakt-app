@@ -53,7 +53,9 @@ Listeners on the SDK's own events write the row, so a call cannot be left out, a
 
 Costs are in millionths of a dollar, from `aiusage/prices.json` and `AI_PRICES`. A model without a price has a **null** cost and a warning in the log, never zero.
 
-The cap and the screen that shows the usage, at `/settings/usage` for who runs the workspace, read the same sum, `aiusage.Ledger.Month`. Nothing else counts what was used.
+The cap and the screen that shows the usage, at `/settings/usage` for who runs the workspace, read the same sum, `aiusage.Ledger.Month`. Nothing else counts what was used. The screen gets the share of the cap and never an amount of money, not even in its props: what the AI costs is internal.
+
+Every page of who runs the workspace receives that share, for the bar and for what the maestro says of it in the home. After a call with a known cost, `aiusage.Changed` tells the open pages to read it again. What it was for comes in the kinds of `aiwork.KindOf`, which add up to the whole: a new kind of work needs its kind there.
 
 Neither prompts nor answers are ever logged.
 

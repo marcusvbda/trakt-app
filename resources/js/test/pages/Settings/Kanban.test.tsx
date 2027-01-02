@@ -42,7 +42,7 @@ beforeEach(() => {
     stubBrowser();
     shared.auth = { user: signedIn };
     shared.workspace = { id: 7, name: 'Acme', role: 'owner' };
-    shared.summary = { maestroName: 'Nina', autonomy: 'medium', columns: 3, people: 0, usagePercent: 62 };
+    shared.summary = { maestroName: 'Nina', autonomy: 'medium', columns: 3, people: 0 };
     window.history.replaceState(null, '', '/settings/kanban');
 });
 
