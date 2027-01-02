@@ -1,7 +1,7 @@
 import type { Meeting } from '@/features/meeting/meeting';
 
 /** Splits the text around the excerpts, each found once and none inside another. */
-export function around(text: string, excerpts: readonly string[]) {
+function around(text: string, excerpts: readonly string[]) {
     const found = excerpts
         .map((excerpt) => ({ at: excerpt ? text.indexOf(excerpt) : -1, length: excerpt.length }))
         .filter(({ at }) => at >= 0)

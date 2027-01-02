@@ -177,35 +177,18 @@ func (s *Service) revise(ctx context.Context, j Revise) error {
 	if err != nil {
 		return fmt.Errorf("find the change: %w", err)
 	}
-	t, err := find(ctx, j.WorkspaceID, j.UserID, j.MeetingID, false)
-	if errors.Is(err, ErrNotFound) {
-		return nil
-	}
+	now, err := gather(ctx, j.WorkspaceID, j.UserID, j.MeetingID)
 	if err != nil {
-		return err
+		return stop(ctx, j, err)
 	}
-	allowed, err := conducts(ctx, j.WorkspaceID, j.UserID)
-	if err != nil {
-		return err
-	}
-	if !allowed {
-		return j.fail(ctx, aiwork.Unavailable)
-	}
-	maestro, workspace, err := teller(ctx, j.WorkspaceID)
-	if err != nil {
-		return err
-	}
-	team, err := workspaces.Assignable(ctx, j.WorkspaceID)
-	if err != nil {
-		return err
-	}
+	t := now.talk
 
 	change := t.changed(revision)
-	room := change.after.room(team)
-	input := append(change.after.input(maestro, workspace),
+	room := change.after.room(now.team)
+	input := append(change.after.input(now.maestro, now.workspace),
 		prompts.Data("change", change.said), prompts.Data("later_turns", change.later))
 	revised, err := s.runner.Ask(ctx, reviser, aiwork.Request[Revised]{
-		Work: aiwork.Meeting, WorkspaceID: j.WorkspaceID, UserID: j.UserID, Prompt: promptOf(maestro, reconsider),
+		Work: aiwork.Meeting, WorkspaceID: j.WorkspaceID, UserID: j.UserID, Prompt: promptOf(now.maestro, reconsider),
 		Input: message(input...), Tools: t.tools(),
 		Check: func(ctx context.Context, revised Revised) error {
 			_, resultErr := change.result(ctx, revised)
@@ -215,12 +198,7 @@ func (s *Service) revise(ctx context.Context, j Revise) error {
 		},
 	})
 	if err != nil {
-		var refused *aiwork.Error
-		if !errors.As(err, &refused) {
-			return err
-		}
-
-		return j.fail(ctx, refused.Reason)
+		return stop(ctx, j, err)
 	}
 	result, err := change.result(ctx, revised)
 	if err != nil {

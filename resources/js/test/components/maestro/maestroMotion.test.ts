@@ -10,8 +10,7 @@ import {
     pupilOffsets,
 } from '@/components/maestro/maestroMotion';
 import { eyes } from '@/components/maestro/maestroRig';
-// The strings the approved prototype (docs/design/login-reference.html) writes
-// to each part's style, captured from it in a browser.
+// The strings the approved prototype wrote to each part's style, captured from it in a browser.
 import prototypePoses from './prototypePoses.json';
 
 const noBlinkRandom = () => 0.5;

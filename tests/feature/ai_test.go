@@ -47,6 +47,16 @@ func comment(workspaceID, userID int64) aiwork.Request[remark] {
 	}
 }
 
+// reasonOf returns why there was no answer, and nothing for any other error.
+func reasonOf(err error) aiwork.Reason {
+	var failure *aiwork.Error
+	if errors.As(err, &failure) {
+		return failure.Reason
+	}
+
+	return ""
+}
+
 func usages(t *testing.T, client *laraveltest.Client) []models.AIUsage {
 	t.Helper()
 
@@ -131,7 +141,7 @@ func TestAnAnswerTheDomainRefusesIsAskedAgainOnce(t *testing.T) {
 	}
 
 	_, err = services.From(ctx).AI.Ask(ctx, commentator, request)
-	if aiwork.ReasonOf(err) != aiwork.Invalid {
+	if reasonOf(err) != aiwork.Invalid {
 		t.Errorf("err = %v", err)
 	}
 	var results []models.AIResult
@@ -165,7 +175,7 @@ func TestAFailureIsRecordedAndSaysNothingOfTheExchange(t *testing.T) {
 
 			_, err := services.From(client.Context()).AI.Ask(client.Context(), commentator, comment(workspace.ID, ana.ID))
 
-			if aiwork.ReasonOf(err) != test.reason || strings.Contains(err.Error(), "secret") {
+			if reasonOf(err) != test.reason || strings.Contains(err.Error(), "secret") {
 				t.Errorf("err = %v", err)
 			}
 			rows := usages(t, client)
@@ -265,7 +275,7 @@ func TestAWorkspaceStopsAtItsMonthlyCost(t *testing.T) {
 		t.Fatalf("refused below the cap: %v", err)
 	}
 	spend(1, month)
-	if _, err := runner.Ask(ctx, commentator, comment(workspace.ID, ana.ID)); aiwork.ReasonOf(err) != aiwork.OverBudget {
+	if _, err := runner.Ask(ctx, commentator, comment(workspace.ID, ana.ID)); reasonOf(err) != aiwork.OverBudget {
 		t.Errorf("err = %v", err)
 	}
 	if _, err := runner.Ask(ctx, commentator, comment(other.ID, bia.ID)); err != nil {
@@ -285,7 +295,7 @@ func TestAPersonAndAWorkspaceHaveALimitOfRequests(t *testing.T) {
 		refused bool
 	}{{ana.ID, false}, {ana.ID, false}, {bia.ID, false}, {bia.ID, true}} {
 		err := runner.Allow(ctx, workspace.ID, step.user)
-		if step.refused != (err != nil) || (err != nil && aiwork.ReasonOf(err) != aiwork.TooMany) {
+		if step.refused != (err != nil) || (err != nil && reasonOf(err) != aiwork.TooMany) {
 			t.Errorf("user %d: %v", step.user, err)
 		}
 	}

@@ -9,7 +9,7 @@ import type { Stage } from '@/features/meeting/meeting';
 import type { MeetingRequests } from '@/features/meeting/requests';
 
 /** The same limit as the server's, in workdays. */
-export const maxDays = 260;
+const maxDays = 260;
 
 const daysSchema = z.record(z.string(), z.number().check(z.int(), z.minimum(1), z.maximum(maxDays)));
 

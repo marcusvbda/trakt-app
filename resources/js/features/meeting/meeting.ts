@@ -34,7 +34,7 @@ export type TurnKind =
     | 'deadline'
     | 'close';
 
-export interface Amount {
+interface Amount {
     label?: string;
     unit: string;
     min: number;
@@ -63,7 +63,7 @@ export interface Halves {
     alternatives: string[];
 }
 
-export type DayState = 'fits' | 'cut' | 'no' | 'off';
+type DayState = 'fits' | 'cut' | 'no' | 'off';
 
 export interface CalendarDay {
     date: Day;

@@ -1,6 +1,7 @@
 package feature_test
 
 import (
+	"net/http"
 	"os"
 	"strings"
 	"testing"
@@ -62,4 +63,29 @@ func TestProductionRefusesAForgedHostAndAMissingCSRFToken(t *testing.T) {
 	client.WithHeader("Sec-Fetch-Site", "cross-site").
 		PostJSON("http://localhost/login", signIn("a@example.com", "x")).
 		AssertForbidden().AssertGuest().AssertHeader("X-CSRF-Error", "token-mismatch")
+}
+
+// Whatever a signed-in person sends again and again is refused at some point.
+func TestEveryChangeOfTheSettingsHasALimit(t *testing.T) {
+	client := tests.New(t)
+	user, _ := member(t, client, models.RoleOwner)
+	ana := client.NewBrowser().ActingAs(&user)
+	for path, limit := range map[string]int{
+		"/settings/maestro": 10, "/settings/autonomy": 20, "/settings/kanban": 20, "/settings/workspace": 20,
+		"/settings/team/visibility": 20, "/settings/team/members/0": 60, "/settings/operation": 20,
+		"/settings/account": 20, "/settings/account/password": 6,
+	} {
+		t.Run(path, func(t *testing.T) {
+			for range limit {
+				if res := ana.PutJSON(path, map[string]any{}); res.Status == http.StatusTooManyRequests {
+					t.Fatal("refused before the limit")
+				}
+			}
+			ana.PutJSON(path, map[string]any{}).AssertTooManyRequests()
+		})
+	}
+	// Changing and removing people, invited or not, share one limit.
+	ana.DeleteJSON("/settings/team/members/0", nil).AssertTooManyRequests()
+	ana.PutJSON("/settings/team/invitations/0", map[string]any{}).AssertTooManyRequests()
+	ana.DeleteJSON("/settings/team/invitations/0", nil).AssertTooManyRequests()
 }

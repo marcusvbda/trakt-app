@@ -4,8 +4,6 @@ import { baseURL, serverEnv } from './environment';
 export default defineConfig({
     testDir: '.',
     outputDir: '../../test-results/e2e',
-    // The only baseline so far is made on each run from the approved reference.
-    snapshotPathTemplate: '{testDir}/../../test-results/references/{arg}{ext}',
     // The journeys share one server, its rate limits and its log.
     workers: 1,
     // A retry would sign up again and run into the limits it is testing under.

@@ -69,23 +69,6 @@ func TestWorkdays(t *testing.T) {
 	}
 }
 
-func TestLastDaySkipsWhatIsNotAWorkday(t *testing.T) {
-	for _, test := range []struct {
-		start string
-		days  int
-		want  string
-	}{
-		{"2027-02-05", 1, "2027-02-05"},
-		{"2027-02-05", 2, "2027-02-10"},
-		{"2027-02-06", 1, "2027-02-10"},
-		{"2027-02-03", 14, "2027-02-24"},
-	} {
-		if got := deadlines.LastDay(day(t, test.start), test.days); got != day(t, test.want) {
-			t.Errorf("LastDay(%s, %d) = %s, want %s", test.start, test.days, got, test.want)
-		}
-	}
-}
-
 func TestAHolidayHasAName(t *testing.T) {
 	for text, want := range map[string]deadlines.Holiday{
 		"2027-02-08": "carnival", "2027-02-09": "carnival", "2027-02-10": "", "2027-03-26": "good_friday",

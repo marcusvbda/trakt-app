@@ -15,9 +15,9 @@ export interface ProjectBoard {
     next: number;
 }
 
-export type Place = 'todo' | 'ready' | 'doing' | 'review' | 'done';
+type Place = 'todo' | 'ready' | 'doing' | 'review' | 'done';
 
-export interface BoardColumn {
+interface BoardColumn {
     id: number;
     place: Place;
     name: string;

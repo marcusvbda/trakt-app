@@ -116,29 +116,12 @@ func (s *Service) draw(ctx context.Context, j Draw) error {
 	if err != nil {
 		return fmt.Errorf("find the plan: %w", err)
 	}
-	t, err := find(ctx, j.WorkspaceID, j.UserID, j.MeetingID, false)
-	if errors.Is(err, ErrNotFound) {
-		return nil
-	}
+	now, err := gather(ctx, j.WorkspaceID, j.UserID, j.MeetingID)
 	if err != nil {
-		return err
+		return stop(ctx, j, err)
 	}
-	allowed, err := conducts(ctx, j.WorkspaceID, j.UserID)
-	if err != nil {
-		return err
-	}
-	if !allowed {
-		return j.fail(ctx, aiwork.Unavailable)
-	}
-	maestro, workspace, err := teller(ctx, j.WorkspaceID)
-	if err != nil {
-		return err
-	}
-	team, err := workspaces.Assignable(ctx, j.WorkspaceID)
-	if err != nil {
-		return err
-	}
-	people, err := teammates(ctx, j.WorkspaceID, team)
+	t := now.talk
+	people, err := teammates(ctx, j.WorkspaceID, now.team)
 	if err != nil {
 		return err
 	}
@@ -147,14 +130,14 @@ func (s *Service) draw(ctx context.Context, j Draw) error {
 		return err
 	}
 
-	desk := t.desk(plan, plans, team)
-	input := append(t.input(maestro, workspace), prompts.Data("team", people))
+	desk := t.desk(plan, plans, now.team)
+	input := append(t.input(now.maestro, now.workspace), prompts.Data("team", people))
 	if desk.base != nil {
 		input = append(input, prompts.Data("plan", desk.inTime()), prompts.Data("request", plan.Request))
 	}
 	// The provider is called outside any transaction.
 	draft, err := s.runner.Ask(ctx, planner, aiwork.Request[Draft]{
-		Work: aiwork.Plan, WorkspaceID: j.WorkspaceID, UserID: j.UserID, Prompt: promptOf(maestro, draw),
+		Work: aiwork.Plan, WorkspaceID: j.WorkspaceID, UserID: j.UserID, Prompt: promptOf(now.maestro, draw),
 		Input: message(input...), Tools: t.counting(),
 		Check: func(ctx context.Context, draft Draft) error {
 			if err := desk.check(draft); err != nil {
@@ -166,15 +149,10 @@ func (s *Service) draw(ctx context.Context, j Draw) error {
 		},
 	})
 	if err != nil {
-		var refused *aiwork.Error
-		if !errors.As(err, &refused) {
-			return err
-		}
-
-		return j.fail(ctx, refused.Reason)
+		return stop(ctx, j, err)
 	}
 
-	return j.finish(ctx, draft, team)
+	return j.finish(ctx, draft, now.team)
 }
 
 // finish saves the version, if it is still the one waited for.

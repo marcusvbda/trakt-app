@@ -204,23 +204,31 @@ func settingsScreens(route *routing.Router) {
 			Limits(web.Limits{Body: 256 << 10})
 		route.Get("/settings/maestro", maestro.Edit).Name("settings.maestro")
 		route.Put("/settings/maestro", maestro.Update).Name("settings.maestro.update").
+			Middleware(middleware.ThrottlePerMinute(10).WithBucket("maestro")).
+			// The maestro's own drawing travels in it.
 			Limits(web.Limits{Body: 4 << 20})
 		route.Get("/settings/autonomy", autonomy.Edit).Name("settings.autonomy")
-		route.Put("/settings/autonomy", autonomy.Update).Name("settings.autonomy.update")
+		route.Put("/settings/autonomy", autonomy.Update).Name("settings.autonomy.update").
+			Middleware(middleware.ThrottlePerMinute(20).WithBucket("autonomy"))
 
 		route.Get("/settings/kanban", kanban.Edit).Name("settings.kanban")
-		route.Put("/settings/kanban", kanban.Update).Name("settings.kanban.update")
+		route.Put("/settings/kanban", kanban.Update).Name("settings.kanban.update").
+			Middleware(middleware.ThrottlePerMinute(20).WithBucket("kanban"))
 
 		route.Get("/settings/usage", usage.Show).Name("settings.usage")
 
 		route.Get("/settings/team", team.Show).Name("settings.team")
-		route.Put("/settings/team/visibility", visibility.Update).Name("settings.visibility.update")
+		route.Put("/settings/team/visibility", visibility.Update).Name("settings.visibility.update").
+			Middleware(middleware.ThrottlePerMinute(20).WithBucket("visibility"))
 		route.Post("/settings/team/invitations", teaminvitation.Store).Name("settings.invitations.store").
 			Middleware(middleware.ThrottlePerMinute(20).WithBucket("invite"))
-		route.Put("/settings/team/invitations/{invitation}", teaminvitation.Update).Name("settings.invitations.update")
-		route.Delete("/settings/team/invitations/{invitation}", teaminvitation.Destroy).
-			Name("settings.invitations.destroy")
-		route.Put("/settings/team/members/{member}", member.Update).Name("settings.members.update")
-		route.Delete("/settings/team/members/{member}", member.Destroy).Name("settings.members.destroy")
+		// One limit for all of these: whoever tidies the team up goes through several people.
+		route.Middleware(middleware.ThrottlePerMinute(60).WithBucket("team")).Group(func(route *routing.Router) {
+			route.Put("/settings/team/invitations/{invitation}", teaminvitation.Update).Name("settings.invitations.update")
+			route.Delete("/settings/team/invitations/{invitation}", teaminvitation.Destroy).
+				Name("settings.invitations.destroy")
+			route.Put("/settings/team/members/{member}", member.Update).Name("settings.members.update")
+			route.Delete("/settings/team/members/{member}", member.Destroy).Name("settings.members.destroy")
+		})
 	})
 }
